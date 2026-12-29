@@ -228,5 +228,9 @@ function start() {
 addEventListener('hashchange', start);
 start(); fit();
 let last = performance.now();
-function frame(now) { const dt = clamp((now - last) / 1000, 0, .05); last = now; update(dt); draw(); drawText(); requestAnimationFrame(frame); }
+function frame(now) {
+  requestAnimationFrame(frame);   // первым: ошибка в одном кадре не остановит игру
+  const dt = clamp((now - last) / 1000, 0, .05);
+  last = now; update(dt); draw(); drawText();
+}
 requestAnimationFrame(frame);

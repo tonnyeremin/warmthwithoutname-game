@@ -191,9 +191,9 @@ async function stopBad() {
     await visit(away); await heard(again); await readAll();
     await visit(away); await check(`S.snowing && Math.abs(S.x - ${stop ? 444.5 : 521.5}) < 1.2 && S.people.${victim}.stage === 4 && S.people.${victim}.x - S.camX > 15 && S.people.${victim}.x - S.camX < 305`, 'снег ' + key); await sleep(60); await shot(`${key}-${k || 'alone'}-snow`);
     const undone = async n => check(`S.x === ${home} && S.dir === ${stop ? -1 : 1} && S.hand === null && !S.warned && !S.snowing && S.fear === null && NAMES.every(isHome) && JSON.stringify(S.side) === '${others}' && S.bad['${key}'] === ${n} && S.people.${victim}.stage === ${stop ? 1 : 0}`, 'откат ' + key);
-    await readAll(); await undone(1); await heard('Он ещё никого не оставил'); await labelIs('взять за руку парня');
-    await leaveSide(); await readAll(); await visit(away); await readAll(); await undone(2); await heard(tip);
-    await leaveSide(); await heard(tip, 2); await readAll(); await visit(home + (stop ? 6 : -6));
+    await readAll(); await undone(1); await heard('Он ещё никого не оставил'); await heard(tip); await labelIs('взять за руку парня');
+    await leaveSide(); await readAll(); await visit(away); await readAll(); await undone(2); await heard(tip, 2);
+    await leaveSide(); await heard(tip, 3); await readAll(); await visit(home + (stop ? 6 : -6));
     await heard('Так лучше');                            // один раз за сцену
   }
   // Кейр ушёл сразу, а человек ещё идёт к своему месту

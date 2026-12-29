@@ -158,7 +158,7 @@ function undo({ key, side }, tip) {
   for (const k of staying(side)) S.people[k] = { ...person(k), x: PLACES[k][side], stage: side === 'stop' ? 1 : 0, to: side === 'stop' ? 1 : 0 };
   Object.assign(S, { warned: false, snowing: false, fear: null, look: null, bits: [], vel: 0, pair: 0,
     x: side === 'stop' ? PLACES.guy.stop + BESIDE : PLACES.guy.kiosk - BESIDE, dir: side === 'stop' ? -1 : 1 });
-  say(++S.bad[key] > 1 ? tip : UNDONE[side]);
+  say(++S.bad[key] > 1 ? tip : [UNDONE[side], tip]);
 }
 
 // ---------- финал ----------
