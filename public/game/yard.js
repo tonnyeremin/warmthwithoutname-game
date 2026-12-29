@@ -114,6 +114,7 @@ function porch(ctx, x) {
     yg.fillStyle = ['#a7aeba', '#939bab', '#7d869a', '#6b7489'][clamp(Math.floor(v), 0, 3)]; yg.fillRect(x, y, 1, 1);
   }
   let hgt = 2; for (let x = 0; x < YARD_W; x++) { if (r() < .18) hgt = clamp(hgt + (r() < .5 ? 1 : -1), 0, 4); if (Math.abs(x - DOOR_X) > 14) rect(yg, '#a7aeba', x, y0 - hgt, 1, hgt); }
+  drawFir(yg, FIR_X, y0 + 1, 28);
   rect(yg, '#2f3440', 448, y0 + 6, 18, 3); rect(yg, '#454b58', 450, y0 + 6, 14, 1);
 })();
 
@@ -205,6 +206,7 @@ const HOT = {
   yard: [
     { x: 146, w: 60, sign: 'look', up: 34, label: 'теплотрасса', act: () => say(YARD.pipe) },
     { x: 226, w: 28, sign: 'look', up: 38, label: 'качели', act: () => say(YARD.swing) },
+    { x: FIR_X, w: 22, sign: 'look', up: 36, label: 'ёлка', at: () => S.x <= FIR_X ? { x: FIR_X - 14, dir: 1 } : { x: FIR_X + 14, dir: -1 }, act: () => say(YARD.fir) },
     { x: 457, w: 24, sign: 'look', up: 20, label: 'люк', act: () => say(YARD.hatch) },
     { x: 549, w: 34, sign: 'look', up: 26, label: 'лавка', act: () => say(YARD.bench) },
     { x: DOOR_X, w: 26, sign: 'hand', up: 56, get label() { return S.doorTries ? 'толкнуть сильнее' : 'открыть дверь подъезда'; }, act: door },
@@ -215,7 +217,7 @@ const HOT = {
     { x: 72, w: 26, sign: 'look', up: 91, label: 'объявления', act: () => say(HALL.ads) },
     { x: 140, w: 74, sign: 'hand', up: 91, label: 'взять бумажную фигурку', if: () => !S.hasSheet, act: () => say(HALL.bird, () => openPaper('night')) },
     { x: 140, w: 74, sign: 'look', up: 80, label: 'почтовые ящики', if: () => S.hasSheet, act: () => say(HALL.boxes) },
-    { x: RADIATOR_X, w: 44, sign: 'fire', up: 34, get label() { return S.hasSheet ? 'сесть у батареи и отдохнуть' : 'погреть руки у батареи'; }, if: () => !S.dawn, act: radiator },
+    { x: RADIATOR_X, w: 44, get sign() { return tooEarly() ? null : 'fire'; }, up: 34, get label() { return tooEarly() ? 'батарея' : S.hasSheet ? 'сесть у батареи и отдохнуть' : 'погреть руки у батареи'; }, if: () => !S.dawn, act: radiator },
     { x: 214, w: 30, sign: 'hand', up: 16, label: 'поднять лист с пола', if: () => S.dawn && !S.dawnDone, act: () => say(HALL.sheet, () => openPaper('dawn')) },
     { x: 262, w: 28, sign: 'look', up: 58, label: 'рассмотреть надписи', act: () => { S.mode = 'wall'; S.paperT = 0; } },
   ],
@@ -229,8 +231,11 @@ function door() {
 function turnBack(key, x, face = 0) {
   halt(); run([inTurn('back-' + key, BACK[key]), { walkTo: x, face, until: () => S.target === null, max: 8 }]);
 }
+// На стене подсказки ко второй сцене: пока её не рассмотрел, спать не ляжет
+const tooEarly = () => S.hasSheet && !S.seen.wall;
 function radiator() {
   if (!S.hasSheet) { say(HALL.radiator); return; }
+  if (tooEarly()) { say(HALL.notYet); return; }
   say(HALL.sit, () => {
     S.sitting = true; S.x = RADIATOR_X; S.dir = -1;
     say(HALL.sleep, () => fadeThen(() => { S.dawn = true; say(HALL.morning, () => { S.sitting = false; }); }));
@@ -314,6 +319,7 @@ function drawYardScene() {
   lightPass('#6c7896', lights);
   for (const w of windows) if (w.on) drawLitWindow(w, w.x - cam);
   rect(g, '#eef5f8', 367 - cam, FLOOR - 90, 8, 2);
+  drawYardLamps(cam);
   drawPuffs(cam);
   for (const s of snow) { const px = s.z ? snowX(s, cam) : s.x; rect(g, ['#5d6880', '#97a2b5', '#d5dbe4'][s.z], px, s.y, s.z === 2 && s.y % 3 < 1 ? 2 : 1, 1); }
 }
@@ -323,6 +329,7 @@ function drawHallScene() {
   // снег или рассвет за окном
   rect(g, S.dawn ? '#8fa3bd' : '#18202f', 199, 27, 17, 38); rect(g, S.dawn ? '#9fb1c7' : '#18202f', 218, 27, 17, 38);
   for (const s of snow) { const x = 199 + s.x % 36; if (s.y > 27 && s.y < 65 && (x < 215 || x > 218) && s.z) rect(g, S.dawn ? '#dbe4ee' : '#66748a', x, s.y, 1, 1); }
+  drawPaperFlakes();
   if (S.dawn && !S.dawnDone && S.mode !== 'paper') { rect(g, '#e6e3d3', 203, FLOOR + 1, 6, 3); rect(g, '#cfccbc', 207, FLOOR - 1, 4, 2); }
   drawKeir(S.x, FLOOR + 3);
   if (S.dawn) lightPass('#6a7386', [[L_DAWN, 217, 70, .8], [L_HEAT, 216, FLOOR - 16, .4]]);

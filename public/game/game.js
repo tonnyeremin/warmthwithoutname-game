@@ -189,14 +189,15 @@ function updateSnow(dt) {
 
 // ---------- отрисовка ----------
 const [title, tg] = layer(W, H);
-function drawTitle(text = 'Тепло без Имени', size = 20, y = 62) {
+function drawTitle(text = 'Тепло без Имени', size = 20, y = 62, wish = '') {
   tg.clearRect(0, 0, W, H); tg.textAlign = 'center'; tg.fillStyle = '#e8c27a'; tg.font = size + 'px "PT Serif", Georgia, serif'; tg.fillText(text, W / 2, y);
+  if (wish) { tg.font = '18px "PT Serif", Georgia, serif'; tg.fillText(wish, W / 2, y + 34); }
   g.fillStyle = 'rgba(7,9,14,.45)'; g.fillRect(0, 0, W, H); g.drawImage(title, 0, 0);
 }
 function draw() {
   signs = [];
   g.globalAlpha = 1;
-  if (S.mode === 'end') { rect(g, '#07090e', 0, 0, W, H); drawTitle(OUTRO.title, 30, 98); }
+  if (S.mode === 'end') { rect(g, '#07090e', 0, 0, W, H); drawTitle(OUTRO.title, 30, 82, OUTRO.wish); }
   else if (S.mode === 'fail') { rect(g, '#07090e', 0, 0, W, H); drawTitle(CARD.title, 30, 98); }
   else if (S.mode === 'wall') drawWall();
   else {

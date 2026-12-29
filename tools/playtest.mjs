@@ -123,7 +123,7 @@ const LINES = {
 };
 async function heard(text, times = 1) {
   if (!LINES[text]) throw new Error('нет в LINES: ' + text);
-  const n = await ev(`heard.filter(t => t === ${LINES[text]}).length`); if (n !== times) throw new Error(`«${text}» прозвучало ${n} раз, а не ${times}`);
+  const n = await ev(`heard.filter(t => t === ${LINES[text]}).length`); if (n !== times) throw new Error(`«${text}» прозвучало ${n} раз, а не ${times}. Всё подряд: ${await ev('JSON.stringify(heard)')}`);
 }
 
 // ---------- сцена 1 ----------
@@ -132,6 +132,7 @@ async function yard() {
   await walkUntil('ArrowRight', 'S.x > 170'); await shot('pipes');
   await walkUntil('ArrowRight', 'S.x > 420'); await shot('window'); await heard('Окна гаснут');
   await visit(549); await shot('bench'); await readAll(); await heard('Остановите Землю'); await heard('А меня просто высадили');
+  await visit(420); await settle(); await sleep(60); await shot('fir'); await check('S.lines[0] === YARD.fir[0]', 'ёлка'); await readAll();
   await visit(602); await readAll(); await heard('Замуровали'); await labelIs('толкнуть сильнее'); await shot('door');
   await ev('quiet(YARD.lit)'); await check('textParts().length === 2', 'тихая строка закрыла подпись');
   await act(); await readAll(); await check("S.place === 'hall'", 'не вошёл'); await heard('Откройте, милиция'); await heard('что-то белеет'); await sleep(200); await shot('hall');
@@ -164,6 +165,10 @@ async function unfold(n) {
   for (let i = 0; await ev("S.mode === 'paper'"); i++) { if (n) { await skip(.3); await sleep(60); await shot(n + i); } else await skip(.3); await act(); }
   await readAll();
 }
+async function lookAtWall() {
+  await visit(262); await settle(); if (await ev("S.mode !== 'wall'")) await act();
+  await until("S.mode === 'wall'"); await skip(.3); await act(); await until("S.mode === 'play'"); await readAll();
+}
 async function paper() {
   await inHall();
   for (const text of ['Лучше гляну', 'К ящикам', 'К ящикам']) { await ev('heard.length = 0'); await visit(31); await labelIs('выйти во двор').catch(() => {}); await readAll(); await heard(text); await check("S.place === 'hall' && Math.abs(S.x - 120) < 1", 'ушёл ночью'); await labelIs('взять бумажную фигурку'); }
@@ -174,6 +179,9 @@ async function paper() {
   }
   await shot('bird'); await readAll(); await unfold('night');
   await check('S.hasSheet', 'лист не в кармане'); await heard('Птичку жалко'); await labelIs('почтовые ящики');
+  // к батарее только после стены
+  await visit(218); await check("S.lines[0] === HALL.notYet", 'пустили спать до стены'); await readAll(); await labelIs('батарея'); await check('!S.dawn && !S.sitting', 'уснул до стены');
+  await lookAtWall(); await visit(150); await readAll();
   for (const text of ['Лучше сяду', 'К батарее', 'К батарее']) { await ev('heard.length = 0'); await visit(31); await readAll(); await heard(text); await check("S.place === 'hall' && Math.abs(S.x - 218) < 1", 'вышел с листом'); await labelIs('сесть у батареи и отдохнуть'); }
   await act(); await settle(); await shot('sit'); await readAll();
   await check('S.dawn && !S.sitting', 'утро не наступило'); await labelIs('поднять лист с пола'); await shot('dawn');
@@ -531,7 +539,7 @@ async function full() {
   const go = async (text, x) => { await visit(x ?? await ev(`(active().find(h => h.label === '${text}') || {}).x`)); };
   await tap(160); await sleep(50); await check("S.mode === 'play'", 'титул');
   await go('открыть дверь подъезда'); await readAll(); await go('толкнуть сильнее'); await readAll(); await check("S.place === 'hall'", 'подъезд'); await shot('hall');
-  await go('взять бумажную фигурку'); await readAll(); await unfold(); await go('сесть у батареи и отдохнуть'); await readAll(); await shot('morning');
+  await go('взять бумажную фигурку'); await readAll(); await unfold(); await lookAtWall(); await go('сесть у батареи и отдохнуть'); await readAll(); await shot('morning');
   await go('поднять лист с пола'); await readAll(); await unfold(); await check("S.place === 'stop'", 'остановка');
   await enter(); await shot('stop');
   for (const [k, to] of SOLVE('trader', 'woman')) await cross(k, to);

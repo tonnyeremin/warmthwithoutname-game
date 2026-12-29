@@ -95,6 +95,7 @@ const dither = (ctx, x, y, cols, v) => rect(ctx, cols[clamp(Math.floor(v + BAYER
   rect(sg, '#6b7280', 728, y0 - 57, 68, 5); rect(sg, '#4e5562', 732, y0 - 53, 60, 1); rect(sg, '#b6bcc7', 728, y0 - 59, 68, 2);
   rect(sg, '#2b333c', 738, y0 - 50, 48, 11); rect(sg, '#2b333c', 746, y0 - 37, 24, 17); rect(sg, '#2b333c', 772, y0 - 37, 14, 17);
   rect(sg, '#8b9099', 736, y0 - 20, 36, 2); rect(sg, '#4e5562', 736, y0 - 18, 36, 1);
+  drawFir(sg, 780, y0 - 58, 14);                      // ёлочка на крыше ларька
   // земля
   for (let y = y0; y < H; y++) for (let x = 0; x < STOP_W; x++) dither(sg, x, y, ['#b3bac5', '#a7aeba', '#98a0ad', '#858e9f'], (y - y0) / 28 * 3);
   const swept = x => Math.abs(x - 40) < 14 || (x > 100 && x < 182) || (x > 216 && x < 308) || x > 586;
@@ -185,7 +186,7 @@ function drawStopScene() {
   g.drawImage(stopFar, -farX, 0); drawGirlWindow(farX);
   g.drawImage(stopL, -cam, 0);
   for (const p of S.passers) drawPasser(p, cam);
-  put(g, SNOWMAN, PAL_FOLK, 475 - cam, y0 - 18);
+  put(g, SNOWMAN, PAL_FOLK, 475 - cam, y0 - 18); drawCap(cam);
   put(g, GOODS2, PAL_FOLK, 299 - cam, y0 - 5);
   drawBoxes(cam);
   for (const k of NAMES) if (k !== S.hand) drawPerson(k, cam);
@@ -201,7 +202,7 @@ function drawStopScene() {
   if (S.pair > 0) lights.push([L_PAIR, S.x + S.pairDx + S.dir * 2 - cam, y0 - 14, .9 * glow * steps4(S.pair)]);
   lightPass(mixHex('#b1bacd', '#a5aec0', clamp(S.girlT, 0, 1)), lights);
 
-  drawKiosk(cam); drawCups(cam); drawReflections(cam);
+  drawKiosk(cam); drawKioskLamps(cam); drawCups(cam); drawReflections(cam);
   drawPuffs(cam);
   for (const s of snow) {                              // к ларьку снежинки не долетают
     const x = snowX(s, cam);

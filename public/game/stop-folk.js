@@ -248,5 +248,6 @@ function drawPasser(p, cam) {
   put(g, nods ? PASS_NOD : p.kind === 2 ? PASS_B : PASS_A, PAL_PASS, x, FLOOR - 30 + (p.waits ? 0 : BOB[ph]), 13, p.dir);
   if (p.waits) put(g, K_STAND, PAL_PASS, x, FLOOR - 10, 10, p.dir);
   else put(g, K_WALK[ph], PAL_PASS, x + legShift(p.path, STEP_PX) * p.dir, FLOOR - 11, 13, p.dir);
+  if (p.kind === 3) drawCarriedFir(x, FLOOR - 21 + BOB[ph], p.dir);
   g.globalAlpha = 1;
 }

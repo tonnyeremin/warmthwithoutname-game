@@ -267,7 +267,7 @@ function finale() {
     () => { cast('trader', null); trader.goTo = PLACES.trader.kiosk; S.cups = 0; S.pose = 'tea'; woman.cup = true; cast('woman', { dir: 1, face: -1, up: true }); },
     { for: .5, each: t => { woman.bag = Math.min(2, Math.floor(t * 6)); } },
     ...END.woman,
-    { until: () => isHome('trader') && trader.rise === 0 },
+    { until: () => isHome('trader') && trader.rise === 0 }, END.toast,
     () => { all(-1); cast('guy', { dir: 1, head: 'talk' }); }, END.girl,
     () => { cast('trader', { dir: 1, up: false }); cast('guy', { dir: 1 }); }, END.trader,
     () => { cast('guy', { dir: 1, head: 'talk' }); }, END.onlyMe,
