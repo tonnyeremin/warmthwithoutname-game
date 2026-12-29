@@ -57,7 +57,7 @@ function events() {
 }
 function onRoad() {
   const alone = staying('stop').join() === 'guy';
-  if (S.from === 'stop' && alone && S.x > 400 && !S.waited) { S.waited = true; halt(); S.dir = -1; run(WAIT); return; }
+  if (S.from === 'stop' && alone && beyond(WARN_AT) && !S.waited) { S.waited = true; halt(); S.dir = -1; run(WAIT); return; }
   if (S.from === 'stop' && S.x > 418) roadLine(S.hand === 'guy' && S.waited ? 'guyWaited' : S.hand);
   if (S.from === 'kiosk' && S.x < 548 && S.hand === 'guy' && staying('kiosk').length) roadLine('guyBack');
 }
@@ -91,7 +91,7 @@ function meetGuy() {
   run([{ until: () => gone() || passer.x < 388, max: 2 }, touches,
     () => { cast('guy', { dir: -1, head: 'talk' }); }, SAY.meet,
     () => { cast('guy', { dir: 1, arm: 'point', head: 'talk' }); }, SAY.snowman,
-    () => { S.pan = 758; }, { for: 1.2 }, SAY.kiosk, () => { S.pan = null; }, { for: 1.2 },
+    () => { S.pan = WINDOW_X; }, { for: 1.2 }, SAY.kiosk, () => { S.pan = null; }, { for: 1.2 },
     () => { cast('guy', { dir: -1, head: 'talk' }); }, ...SAY.rules,
     () => { cast('guy', null); S.told = true; S.lock = LOCK; }]);
 }
@@ -123,7 +123,10 @@ function leave() {
   if (staying('kiosk').length === 3) finale(); else run(leaveLines(k, side));
 }
 function leaveLines(k, side) {
-  if (side === 'kiosk') return [...first(LEAVE, 'leave', k + 'Kiosk'), ...(k !== 'guy' && S.side.guy === 'kiosk' ? first(LEAVE, 'leave', k + 'WithGuy') : [])];
+  if (side === 'kiosk') {
+    const meetsGuy = k !== 'guy' && S.side.guy === 'kiosk';
+    return [...first(LEAVE, 'leave', k + 'Kiosk'), ...(meetsGuy ? first(LEAVE, 'leave', k + 'WithGuy') : [])];
+  }
   if (k !== 'guy') return first(LEAVE, 'leave', k + 'Stop');
   return S.took === 'kiosk' && staying('kiosk').length ? first(LEAVE, 'leave', 'guyBack') : [];
 }
@@ -140,8 +143,9 @@ function warn(pair) {
 function freeze(pair) {
   halt(); lookBack();
   const { victim, side } = pair, p = S.people[victim], tip = directHint(pair), again = S.seen['snow-' + victim];
-  const lines = victim === 'trader' ? (again ? [SNOWED.traderAgain] : [SNOWED.trader, side === 'stop' ? SNOWED.traderStop : SNOWED.traderKiosk])
-    : (again ? [SNOWED.guyAgain] : SNOWED.guy);
+  let lines;
+  if (victim === 'guy') lines = again ? [SNOWED.guyAgain] : SNOWED.guy;
+  else lines = again ? [SNOWED.traderAgain] : [SNOWED.trader, side === 'stop' ? SNOWED.traderStop : SNOWED.traderKiosk];
   S.seen['snow-' + victim] = 1;
   run([{ until: () => isHome(victim) }, () => { S.snowing = true; }, { for: 1.5, until: () => p.stage === SNOWED_OUT && p.q === 1 },
     ...lines, () => fadeThen(() => undo(pair, tip))]);

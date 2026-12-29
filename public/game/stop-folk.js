@@ -84,6 +84,8 @@ function frostGoal(k) {
   if (fear && fear.victim === k && fear.level > 1) return fear.level;
   return S.side[k] === 'kiosk' || S.hand === k ? 0 : 1;
 }
+const FREEZE_TIME = [0, 1.2, .8, .8, 1.5];            // сколько секунд белеет, по стадии, к которой идёт
+const thawTime = p => p.touch ? 1.6 : FEAR_FADE;      // от руки Кейра оттаивает медленнее, чем отпускает страх
 // Вид догоняет состояние по одной стадии
 function updateFrost(k, p, dt) {
   const goal = frostGoal(k);
@@ -96,7 +98,7 @@ function updateFrost(k, p, dt) {
   const thaw = goal < p.stage, left = Math.abs(goal - p.stage);
   if (thaw && p.stage > 1) shed(p);
   p.to = p.stage + (thaw ? -1 : 1); p.q = 0;
-  if (!p.per) p.per = (thaw ? p.touch ? 1.6 : FEAR_FADE : goal === SNOWED_OUT ? 1.5 : goal === 1 ? 1.2 : .8) / left;   // время на весь путь, стадии поровну
+  if (!p.per) p.per = (thaw ? thawTime(p) : FREEZE_TIME[goal]) / left;   // время на весь путь, стадии поровну
   p.dur = p.per;
 }
 function shed(p) { for (let i = 0; i < 3; i++) S.bits.push({ x: p.x - 7 + i * 5, y: FLOOR - 20, vy: 0, w: 2, col: '#c3c9d3', t: -i * .15 }); }
@@ -163,6 +165,11 @@ function guyPose(p) {
   return [['fence', 'down', 'neck'][phase(p.clock, [4, 3, 1.2])], G_LOOK, [0, 1, 0, 2][phase(p.clock, [.9, .5, .7, .5])]];   // мёрзнет, переминается
 }
 const GUY_ARM = { ...G_ARM, wave0: { dy: -3, m: G_WAVE[0] }, wave1: { dy: -3, m: G_WAVE[1] } };
+// Руки торговца: сидя крутит кулёк, в снегу кулёк остался недокрученным
+function traderArm(p, sits) {
+  if (!sits) return S.hand === 'trader' && S.link === 'lead' ? V_LEAD : V_NEAR;
+  return V_ROLL[inFear('trader')?.level === SNOWED_OUT ? 2 : Math.min(3, phase(p.clock, FOLD))];
+}
 function drawBag(ctx, p, stage, x, fy) {
   if (isHome('woman')) { put(ctx, BAG, FOLK[stage], x + 3 + p.bag, fy - 14); snowOn(ctx, 'BAG', stage, x + 3 + p.bag, fy - 14, 0); return; }
   put(ctx, CART, FOLK[stage], x - 11 * p.dir, fy - 14, 11, p.dir); put(ctx, BAG, FOLK[stage], x - 11 * p.dir, fy - 13, 13, p.dir);
@@ -192,7 +199,7 @@ const drawFolk = {
     put(ctx, head, pal, sx, t - 8, 4, p.face); snowOn(ctx, 'G_LOOK', stage, sx, t - 8, 4, p.face);
   },
   trader(ctx, p, stage, x, fy) {
-    const pal = FOLK[stage], d = p.dir, fear = inFear('trader'), sits = isHome('trader') && p.rise === 0;
+    const pal = FOLK[stage], d = p.dir, sits = isHome('trader') && p.rise === 0;
     let t = fy - 19;
     if (sits) { put(ctx, V_BODY, pal, x, t, 13, d); snowOn(ctx, 'V_BODY', stage, x, t, 13, d); }
     else {
@@ -203,7 +210,7 @@ const drawFolk = {
     }
     if (p.cup) put(ctx, V_CUP, pal, x, t + (p.cast?.offer ? 6 : 3), 13, d);    // второй стакан прижат к животу
     if (p.cast?.offer) { put(ctx, CUP, pal, x, t + 5, -9, d); put(ctx, V_LEAD, pal, x, t + 3, 13, d); }
-    else if (!p.cup) put(ctx, sits ? V_ROLL[fear && fear.level === SNOWED_OUT ? 2 : Math.min(3, phase(p.clock, FOLD))] : S.hand === 'trader' && S.link === 'lead' ? V_LEAD : V_NEAR, pal, x, t + 3, 13, d);
+    else if (!p.cup) put(ctx, traderArm(p, sits), pal, x, t + 3, 13, d);
     drawHead(ctx, p, stage, x, t, V_UP, V_DOWN, ['V_UP', 'V_DOWN'], 0);
   },
 };

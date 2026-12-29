@@ -2,7 +2,7 @@
 // Сцена 2 «Остановка»: неподвижные слои, ларёк, окно старого дома, предметы, весь кадр. Люди в stop-folk.js, правила в stop.js.
 // Состояние здесь не меняется, только читается.
 
-const STOP_W = 820;
+const STOP_W = 820, WINDOW_X = 758;                   // WINDOW_X - середина окошка ларька
 const L_KIOSK = lightSprite(150, 60, [200, 108, 24]);
 const L_SOLO = lightSprite(19, 21, [190, 108, 48]), L_PAIR = lightSprite(32, 25, [205, 120, 52]);   // свет Кейра: на одного и на двоих
 
@@ -141,7 +141,7 @@ const [shop, shg] = layer(48, 30);                    // левый верх: x 
 })();
 // Окошко светится, поэтому рисуется поверх темноты
 function drawKiosk(cam) {
-  const x = 758 - cam, y0 = FLOOR;
+  const x = WINDOW_X - cam, y0 = FLOOR;
   g.drawImage(shop, 738 - cam, y0 - 50);
   rect(g, '#ffc65c', x - 10, y0 - 35, 20, 13); rect(g, '#ffe09a', x - 8, y0 - 34, 8, 7);
   for (const i of [-10, 0, 9]) rect(g, '#d98f3c', x + i, y0 - 35, 1, 13);
