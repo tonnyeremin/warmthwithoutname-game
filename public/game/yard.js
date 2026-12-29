@@ -204,7 +204,7 @@ function paper(name, prints) {
 const HOT = {
   yard: [
     { x: 146, w: 60, sign: 'look', up: 34, label: 'теплотрасса', act: () => say(YARD.pipe) },
-    { x: 226, w: 28, sign: 'look', up: 48, label: 'качели', act: () => say(YARD.swing) },
+    { x: 226, w: 28, sign: 'look', up: 38, label: 'качели', act: () => say(YARD.swing) },
     { x: 457, w: 24, sign: 'look', up: 20, label: 'люк', act: () => say(YARD.hatch) },
     { x: 549, w: 34, sign: 'look', up: 26, label: 'лавка', act: () => say(YARD.bench) },
     { x: DOOR_X, w: 26, sign: 'hand', up: 56, get label() { return S.doorTries ? 'толкнуть сильнее' : 'открыть дверь подъезда'; }, act: door },

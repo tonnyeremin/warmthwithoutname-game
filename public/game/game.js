@@ -101,7 +101,8 @@ textEl.addEventListener('click', primary);
 cv.addEventListener('click', e => {
   if (S.mode !== 'play' || S.lines.length) { primary(); return; }
   initAudio(); if (deaf()) return;
-  const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W + S.cam;
+  const p = onPicture(e), sign = signAt(p), x = p.x + S.cam;
+  if (sign) { sign.press(); return; }
   const { tap } = SCENES[S.place], h = hotAt(active(), x);
   if (tap) tap(x); else if (h) go(h); else goTo(x);
 });
@@ -193,6 +194,7 @@ function drawTitle(text = 'Тепло без Имени', size = 20, y = 62) {
   g.fillStyle = 'rgba(7,9,14,.45)'; g.fillRect(0, 0, W, H); g.drawImage(title, 0, 0);
 }
 function draw() {
+  signs = [];
   g.globalAlpha = 1;
   if (S.mode === 'end') { rect(g, '#07090e', 0, 0, W, H); drawTitle(OUTRO.title, 30, 98); }
   else if (S.mode === 'fail') { rect(g, '#07090e', 0, 0, W, H); drawTitle(CARD.title, 30, 98); }
@@ -206,7 +208,7 @@ function draw() {
 }
 // Под картинкой части [текст или список ссылок, вид]: тихая строка не закрывает подпись, видно и то и другое
 function textParts() {
-  if (S.mode === 'title') return [[finger.matches ? 'Кнопки внизу — идти.\nЗначок — тут можно что-то сделать.\nПодойди и жми кнопку под картинкой.' : '← → идти · E действие · M звук\nЗначок — тут можно что-то сделать. Подойди и жми E.', 'hint'], ['[ начать ]', 'hint']];
+  if (S.mode === 'title') return [[finger.matches ? 'Кнопки внизу — идти.\nЗначок — тут можно что-то сделать.\nЖми прямо на него.' : '← → идти · E действие · M звук\nЗначок — тут можно что-то сделать. Жми на него мышкой.', 'hint'], ['[ начать ]', 'hint']];
   if (S.mode === 'end') return [[OUTRO.text, ''], [OUTRO.links.filter(([, url]) => url), 'links'], ['[ ' + OUTRO.button + ' ]', 'hint']];
   if (S.mode === 'fail') return S.fadeTo === 1 ? [] : cardText();
   if (S.mode === 'wall') return [[HALL.wall + '\n[ ' + HALL.wallAction + ' ]', '']];

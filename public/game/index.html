@@ -16,6 +16,7 @@
   #text a { pointer-events: auto; padding: .2rem .8rem; color: #e8c27a; }
   .button { padding: 0 .7em; border: 1px solid #e8c27a; border-radius: 4px; color: #e8c27a; }
   .button::before { content: "E"; margin-right: .6em; color: #858d9b; }
+  @media (hover: hover) { #text:hover .button { background: #e8c27a; color: #07090e; } #text:hover .button::before { color: #07090e; } }
   .touch .button { background: #e8c27a; color: #07090e; }
   .touch .button::before { content: none; }
   .weak .button, .touch .weak .button { background: none; color: #9aa2b0; border-color: #5d6573; }

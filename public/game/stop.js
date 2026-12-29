@@ -317,6 +317,8 @@ HOT.stop = [
   item({ x: 760, w: 64, pad: 6, get sign() { return S.chill >= CHILL_SOME ? 'fire' : 'look'; }, up: 62, label: 'ларёк', at: spot(KIOSK_X, 1), act: () => S.chill >= CHILL_SOME ? heat('window') : knock() }),
   ...folkItems,
 ];
+// Где встать на другой стороне: 1 - у ларька, -1 - на остановке
+const acrossX = way => way > 0 ? PLACES.guy.kiosk - BESIDE : PLACES.guy.stop + BESIDE;
 // Нажатие на картинку: человек, предмет, сам Кейр, край кадра, пустая земля
 function tapStop(x) {
   const hit = hotAt(HOT.stop.filter(h => h.there && h.there() && !(S.hand && h.onRoad)), x), mine = Math.abs(x - S.x);
@@ -325,7 +327,7 @@ function tapStop(x) {
   if (hit) { go(S.hand ? { at: hit.at, act: leave } : hit); return; }
   // край кадра ведёт сразу на другую сторону. Но если людей на остановке ещё не видно, то сначала к ним
   const toStop = !S.hand && PLACES.guy.stop + BESIDE > S.cam + W;
-  const edge = x - S.cam > W - 32 && !toStop ? PLACES.guy.kiosk - BESIDE : x - S.cam > W - 32 || x - S.cam < 32 ? PLACES.guy.stop + BESIDE : null;
+  const edge = x - S.cam > W - 32 && !toStop ? acrossX(1) : x - S.cam > W - 32 || x - S.cam < 32 ? acrossX(-1) : null;
   goTo(edge !== null && (edge - S.x) * Math.sign(x - S.x) > 3 ? edge : x);
 }
 

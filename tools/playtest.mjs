@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const scenarios = { yard, borders, paper, wall, mobile, full, 'stop-solve': stopSolve, 'stop-bad': stopBad, 'stop-cold': stopCold, 'stop-free': stopFree, 'stop-rules': stopRules };
+const scenarios = { yard, borders, paper, wall, mobile, full, 'stop-solve': stopSolve, 'stop-bad': stopBad, 'stop-cold': stopCold, 'stop-free': stopFree, 'stop-rules': stopRules, signs: pressSigns };
 const [name, out] = process.argv.slice(2);
 if (!scenarios[name] || !out) { console.error('usage: playtest.mjs <' + Object.keys(scenarios).join('|') + '> <out-dir>'); process.exit(2); }
 mkdirSync(out, { recursive: true });
@@ -464,6 +464,35 @@ async function stopRules() {
   console.log(JSON.stringify(report)); console.log(`запас в решении: до предупреждения ${430 - Math.max(...report.peaks)} px, до замерзания ${530 - Math.max(...report.peaks)} px`);
   if (report.shortest !== 7 || report.solutions !== 2 || !report.done) throw new Error('кратчайшее решение ' + report.shortest + ', таких ' + report.solutions);
   if (report.stuck.length || report.wrong) throw new Error('есть тупик');
+}
+
+// ---------- значки ----------
+// Каждый значок загорается под мышкой, а нажатие на него ведёт героя и делает то, что обещано
+async function pressSigns() {
+  const spots = { yard: [100, 226, 500], hall: [100, 240], stop: [60, 230, 344, 640] };
+  const list = async (place, x) => {
+    await ev(`start(); Object.assign(S, { mode: 'play', place: '${place}', warmed: true, told: true, learned: true, passers: [], x: ${x}, fade: 0, fadeTo: 0, onFade: null, lines: [], after: null, quietT: 0, seen: { meet: 1, bump: 1, third: 1, light: 1 } }); if ('${place}' === 'stop') S.from = here(); 0`);
+    await settle(); await ev('skipUntil(() => Math.abs(clamp(S.x - W / 2, 0, SCENES[S.place].w - W) - S.cam) < .2, 10)'); await sleep(60);
+    return JSON.parse(await ev('JSON.stringify(signs.map(({ kind, x, y }, i) => ({ kind, x, y, i })).filter(s => s.x > 4 && s.x < W - 4))'));
+  };
+  const at = async s => JSON.parse(await ev(`(() => { const b = cv.getBoundingClientRect(); return JSON.stringify([b.left + ${s.x} / W * b.width, b.top + ${s.y - 9} / H * b.height]); })()`));
+  let pressed = 0;
+  for (const [place, xs] of Object.entries(spots)) for (const x of xs) {
+    const all = await list(place, x); if (!all.length) throw new Error(`нет значков: ${place} ${x}`);
+    for (const s of all) {
+      await list(place, x); const p = await at(s);
+      await cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p[0], y: p[1] }); await sleep(40);
+      await check(`signAt(mouse) === signs[${s.i}]`, `значок ${s.kind} не под мышкой в ${place} от ${x}`); if (pressed === 1) await shot('hover');
+      await click(...p); await sleep(30); await settle();
+      await check("S.lines.length > 0 || S.mode !== 'play' || S.hand !== null || S.sitting || S.quietT > 0", `значок ${s.kind} в ${place} от ${x}`); pressed++;
+    }
+  }
+  // взял парня: стрелка у края ведёт к ларьку, значок «оставить» оставляет
+  await list('stop', 344); await ev("take('guy'), 0"); await readAll(); await sleep(60);
+  const press = async kind => { const s = JSON.parse(await ev(`JSON.stringify(signs.find(s => s.kind === '${kind}') || null)`)); if (!s) throw new Error('нет значка ' + kind); await click(...await at(s)); await sleep(30); await settle(); await sleep(60); };
+  await press('go'); await check('here() === "kiosk" && S.hand === "guy"', 'стрелка не ведёт к ларьку'); await readAll(); await sleep(60);
+  await press('drop'); await check('S.hand === null && S.side.guy === "kiosk"', 'значок «оставить»');
+  console.log('нажато значков: ' + pressed);
 }
 
 // ---------- телефон и вся игра ----------

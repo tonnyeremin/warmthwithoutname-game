@@ -21,14 +21,23 @@ function drawSign(kind, x, y, on, tail = true, dir = 1) {
   if (tail) { rect(g, edge, x - 1, y - 1, 3, 1); rect(g, edge, x, y, 1, 1); }
   put(g, SIGN[kind], on ? SIGN_NEAR : SIGN_FAR, x, y - 13, 4, dir);
 }
+// Значок - кнопка: signs помнит нарисованные в этом кадре, mouse - где указатель на картинке. Под указателем значок загорается
+let signs = [], mouse = null;
+const signAt = p => p && [...signs].reverse().find(s => Math.abs(p.x - s.x) <= 9 && p.y >= s.y - 18 && p.y <= s.y + 3);
 function drawSigns() {
-  const mine = near(), sway = Math.round(Math.sin(S.t * 3));
-  const at = h => Math.round(h.x) - S.camX;
-  for (const h of active()) if (h !== mine && h.sign && h.w) drawSign(h.sign, at(h), FLOOR - (h.tall || h.up), false);
-  const way = SCENES[S.place].way?.();                             // куда вести: у края кадра. Это главное, «оставить» пока тусклое
-  if (mine) drawSign(mine.sign || 'look', at(mine), FLOOR - Math.max(mine.tall || mine.up || 0, SIGN_TOP) + (way ? 0 : sway), !way);
-  if (way) drawSign('go', way > 0 ? W - 12 + sway : 12 - sway, 92, true, false, way);
+  const mine = near(), sway = Math.round(Math.sin(S.t * 3)), way = SCENES[S.place].way?.();
+  const at = h => Math.round(h.x) - S.camX, list = [];
+  for (const h of active()) if (h !== mine && h.sign && h.w) list.push({ kind: h.sign, x: at(h), y: FLOOR - (h.tall || h.up), press: () => go(h) });
+  // куда вести: у края кадра. Это главное, «оставить» пока тусклое
+  if (mine) list.push({ kind: mine.sign || 'look', x: at(mine), y: FLOOR - Math.max(mine.tall || mine.up || 0, SIGN_TOP), sway: way ? 0 : sway, on: !way, press: primary });
+  if (way) list.push({ kind: 'go', x: way > 0 ? W - 12 : 12, y: 92, slide: sway * way, on: true, way, press: () => goTo(acrossX(way)) });
+  signs = list;
+  const over = signAt(mouse);
+  for (const s of list) drawSign(s.kind, s.x + (s.slide || 0), s.y + (s.sway || 0), s.on || s === over, !s.way, s.way);
 }
+const onPicture = e => { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H }; };
+cv.addEventListener('pointermove', e => { mouse = e.pointerType === 'mouse' ? onPicture(e) : null; });
+cv.addEventListener('pointerleave', () => { mouse = null; });
 
 // ---------- палец ----------
 const finger = matchMedia('(pointer: coarse)');                   // может смениться: планшет с клавиатурой
