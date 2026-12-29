@@ -236,7 +236,12 @@ async function finale(shots) {
     if (line === await ev('END.all')) await check('S.x > 725 && S.x < 727 && S.dir === -1 && NAMES.every(isHome)', 'расстановка в финале');
     await act(); await sleep(20);
   }
-  await until("S.mode === 'end' && S.fade === 0"); await act();
+  await until("S.mode === 'end' && S.fade === 0"); await sleep(60); await shot(shots ? 'outro' : 'outro-phone');
+  await check("textEl.scrollHeight <= textEl.clientHeight && textEl.querySelectorAll('a').length === OUTRO.links.filter(l => l[1]).length", 'заглушка в конце');
+  // нажатие на ссылку не начинает игру сначала; саму страницу не открываем
+  await ev("linked = 0; textEl.querySelector('a').addEventListener('click', e => { e.preventDefault(); linked++; }); 0");
+  await click(...JSON.parse(await ev("(() => { const b = textEl.querySelector('a').getBoundingClientRect(); return JSON.stringify([b.left + b.width / 2, b.top + b.height / 2]); })()"))); await sleep(60);
+  await check("linked === 1 && S.mode === 'end'", 'ссылка в конце'); await act();
   await check("S.mode === 'title' && S.place === 'yard' && !S.finale && S.moves === 0 && S.people.guy.x === 362", 'нет возврата в начало');
 }
 const ALL_ROADS = ['Береги руку', 'Лепота', 'Ты уже синий', 'Утром деньги', 'Теперь за дедом или', 'Меня? Обратно?', 'Туда-сюда водят', 'Штирлиц', 'До пятницы', 'Терминатор тоже', 'Вернулся!', 'Пилите, Шура', 'Кто крайний?', 'В чём сила', 'Ларёк справа', 'Теперь деда бери', 'Ног не чувствую', 'Зуб на зуб'];

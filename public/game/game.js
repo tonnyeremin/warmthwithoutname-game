@@ -90,6 +90,7 @@ function near() {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code === 'KeyM') { muted = !muted; if (master) master.gain.value = muted ? 0 : .6; return; }
+  if (e.code === 'Enter' && e.target.closest?.('a')) return;      // Enter на ссылке открывает её
   if (/^Arrow|Space|Enter/.test(e.code)) e.preventDefault();
   if (/^(Space|Enter|KeyE)$/.test(e.code)) { if (!e.repeat) primary(); return; }
   initAudio(); if (!e.repeat) keys[e.code] = true;
@@ -198,7 +199,7 @@ function drawMarker(h) {
 }
 function draw() {
   g.globalAlpha = 1;
-  if (S.mode === 'end') { rect(g, '#07090e', 0, 0, W, H); drawTitle(); }
+  if (S.mode === 'end') { rect(g, '#07090e', 0, 0, W, H); drawTitle(OUTRO.title, 30, 98); }
   else if (S.mode === 'fail') { rect(g, '#07090e', 0, 0, W, H); drawTitle(CARD.title, 30, 98); }
   else if (S.mode === 'wall') drawWall();
   else {
@@ -208,10 +209,10 @@ function draw() {
   }
   if (S.fade > 0) { g.globalAlpha = Math.ceil(S.fade * 6) / 6; rect(g, '#07090e', 0, 0, W, H); g.globalAlpha = 1; }
 }
-// Под картинкой до двух частей [текст, вид]: тихая строка не закрывает подпись, видно и то и другое
+// Под картинкой части [текст или список ссылок, вид]: тихая строка не закрывает подпись, видно и то и другое
 function textParts() {
   if (S.mode === 'title') return [['Нажмите, чтобы начать.\n← → идти · E действие · M звук\nИли нажимайте на картинку и на подпись под ней.', 'hint']];
-  if (S.mode === 'end') return [['Конец второй сцены.\nНажмите, чтобы начать сначала.', 'hint']];
+  if (S.mode === 'end') return [[OUTRO.text, ''], [OUTRO.links.filter(([, url]) => url), 'links'], ['[ ' + OUTRO.button + ' ]', 'hint']];
   if (S.mode === 'fail') return S.fadeTo === 1 ? [] : cardText();
   if (S.mode === 'wall') return [[HALL.wall + '\n[ ' + HALL.wallAction + ' ]', '']];
   if (S.mode === 'paper') { const p = PAPER[S.paper][S.step]; return p ? [[p[1] + '\n[ ' + p[2] + ' ]', '']] : []; }
@@ -227,7 +228,16 @@ function drawText() {
   const parts = textParts(), key = JSON.stringify(parts);
   if (key === shown) return;
   shown = key;
-  textEl.replaceChildren(...parts.map(([text, kind]) => { const p = document.createElement('div'); p.innerText = text; p.className = kind; return p; }));
+  textEl.replaceChildren(...parts.map(([text, kind]) => { const p = document.createElement('div'); p.className = kind;
+    if (Array.isArray(text)) p.append(...text.map(link)); else p.innerText = text;
+    return p;
+  }));
+}
+function link([name, url]) {
+  const a = document.createElement('a');
+  a.href = url; a.textContent = name; a.target = '_blank'; a.rel = 'noopener';
+  a.addEventListener('click', e => e.stopPropagation());          // иначе нажатие начнёт игру сначала
+  return a;
 }
 function fit() {
   // не innerWidth: на телефоне он растёт вслед за широким холстом, и после поворота картинка не влезает
