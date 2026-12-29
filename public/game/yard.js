@@ -3,6 +3,7 @@
 
 // ---------- двор ----------
 const YARD_W = 800, BX = 330, COL = 32, FH = 27, DOOR_X = 602;
+const RADIATOR_X = 218;                               // батарея в подъезде: здесь Кейр греется и спит
 const LIT = { col: 5, row: 2 };                       // единственное тёплое окно
 const winPos = (c, r) => [BX + 9 + c * COL, FLOOR - 30 - r * FH - 14];
 const windows = [];
@@ -186,9 +187,9 @@ function inside(p, x, y) { let c = false; for (let i = 0, j = p.length - 1; i < 
 const paperCache = {};
 function paper(name, prints) {
   const key = name + prints; if (paperCache[key]) return paperCache[key];
-  const S = 120, [c, x] = layer(S, S), p = SHAPES[name], k = 100 / S, r = rng(3), flat = name === 'sheet';
+  const size = 120, [c, x] = layer(size, size), p = SHAPES[name], k = 100 / size, r = rng(3), flat = name === 'sheet';
   const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cy = p.reduce((s, q) => s + q[1], 0) / p.length;
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
     const X = i * k, Y = j * k; if (!inside(p, X, Y)) continue;
     // грани: секторы от центра с разной яркостью и наклоном клетки
     let s = 1, gx = i, gy = j;
@@ -223,7 +224,7 @@ const HOT = {
     { x: 72, w: 26, label: 'объявления', act: () => say(['«Куплю волосы. Дорого». «Сниму комнату». Ни один номер не оторван.', 'Ниже, от руки: «Дети должны вернуться». Без даты.']) },
     { x: 140, w: 74, label: 'взять бумажную фигурку', if: () => !S.hasSheet, act: takeBird },
     { x: 140, w: 74, label: 'почтовые ящики', if: () => S.hasSheet, act: () => say(['Из щелей торчали квитанции. На одном ящике бумажка есть, а фамилии нет.', 'Не стёрлась. Просто не написали.']) },
-    { x: 218, w: 44, get label() { return S.hasSheet ? 'сесть у батареи и отдохнуть' : 'погреть руки у батареи'; }, if: () => !S.dawn, act: radiator },
+    { x: RADIATOR_X, w: 44, get label() { return S.hasSheet ? 'сесть у батареи и отдохнуть' : 'погреть руки у батареи'; }, if: () => !S.dawn, act: radiator },
     { x: 214, w: 30, label: 'поднять лист с пола', if: () => S.dawn && !S.dawnDone, act: takeDawn },
     { x: 262, w: 50, label: 'лестница', act: () => say(S.dawn ? ['Наверху скрипнула дверь. Чья-то речь, короткая, сонная.', 'Лист так и лежал у батареи.']
       : ['Выше света не было. На стене выцарапано: «Цой жив».', 'Он постоял, послушал. Наверху тоже кто-то стоял и слушал. Или показалось.']) },
@@ -254,9 +255,9 @@ function takeDawn() { say('Лист был сложен.', () => { S.mode = 'pap
 function radiator() {
   if (!S.hasSheet) { say(['Батарея тёплая. Не горячая. Значит, всё-таки топят.', 'Он подержал над ней руки. Слева, на почтовых ящиках, что-то белело.']); return; }
   say('Кейр сел у батареи и закрыл глаза.', () => {
-    S.sitting = true; S.x = 218; S.dir = -1;
+    S.sitting = true; S.x = RADIATOR_X; S.dir = -1;
     say(['Батарея гудела. Капала вода. Между ними было что-то третье. Не звук. Пауза.', 'Кто-то рядом засмеялся. Коротко. По-детски.', 'Он хотел открыть глаза.'],
-      () => fadeThen(() => { S.dawn = true; S.x = 218; say(['Утром подъезд не стал приветливее. Наверху включили радио.', 'К ногам упал лист бумаги.'], () => { S.sitting = false; }); }));
+      () => fadeThen(() => { S.dawn = true; S.x = RADIATOR_X; say(['Утром подъезд не стал приветливее. Наверху включили радио.', 'К ногам упал лист бумаги.'], () => { S.sitting = false; }); }));
   });
 }
 const PAPER = {
@@ -302,7 +303,7 @@ function updateYard(dt) {
   if (Math.random() < dt * 2) puff(184, FLOOR - 40, 5, -5, 1.8, 2);
 }
 function updateHall(dt) {
-  S.warm = Math.abs(S.x - 218) < 26;
+  S.warm = Math.abs(S.x - RADIATOR_X) < 26;
   // лампа иногда мигает, не чаще пары раз за несколько секунд
   if ((lampT -= dt) < 0) { lampOn = lampOn === 1 ? .55 : 1; lampT = lampOn === 1 ? 2 + Math.random() * 5 : .12 + Math.random() * .3; }
   if ((dripT -= dt) < 0) { dripT = 2.5 + Math.random() * 4; drip(); }

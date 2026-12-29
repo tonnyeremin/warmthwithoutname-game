@@ -9,7 +9,8 @@
   html, body { height: 100%; }
   body { background: #07090e; color: #b9bfc9; font: 17px/1.5 "PT Mono", Menlo, Consolas, monospace;
          display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-  canvas { image-rendering: pixelated; display: block; touch-action: manipulation; cursor: pointer; }
+  canvas { image-rendering: pixelated; display: block; cursor: pointer; }
+  canvas, #text { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }  /* частые касания не приближают страницу и не мигают синим */
   #text { width: 100%; max-width: 46rem; height: 7rem; padding: 1rem 1.25rem 0; text-align: center; cursor: pointer; user-select: none; }
   #text div { pointer-events: none; }  /* строки сменяются и под пальцем: нажатие принимает сама панель */
   .hint { color: #858d9b; }

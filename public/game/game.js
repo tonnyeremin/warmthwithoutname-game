@@ -44,7 +44,7 @@ function updateAnim(dt) {
 const SCENES = {
   yard: { w: YARD_W, min: 14, max: YARD_W - 40, wind: .22, fall: 1, update: updateYard, draw: drawYardScene, hum: () => .05 * clamp(1 - Math.abs(S.x - 384) / 260, .15, 1) },
   hall: { w: W, min: 26, max: 262, wind: .035, fall: 1, update: updateHall, draw: drawHallScene, hum: () => .05 * lampOn },
-  stop: { w: STOP_W, min: 26, get max() { return stopEnd(); }, wind: .2, fall: .7, update: updateStop, draw: drawStopScene, tap: tapStop, idle: roadIdle, hum: () => .03 * clamp(1 - Math.abs(S.x - 758) / 200, .1, 1) },
+  stop: { w: STOP_W, min: 26, get max() { return stopEnd(); }, wind: .2, fall: .7, update: updateStop, draw: drawStopScene, tap: tapStop, idle: roadIdle, hum: () => .03 * clamp(1 - Math.abs(S.x - WINDOW_X) / 200, .1, 1) },
 };
 
 // ---------- ввод ----------
