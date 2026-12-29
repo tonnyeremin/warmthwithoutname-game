@@ -1,5 +1,5 @@
 'use strict';
-// Сцена 1: двор и подъезд. Рисунок, объекты с репликами, логика, отрисовка.
+// Сцена 1: двор и подъезд. Рисунок, объекты, логика, отрисовка. Реплики в yard-text.js, исписанная стена в wall.js.
 
 // ---------- двор ----------
 const YARD_W = 800, BX = 330, COL = 32, FH = 27, DOOR_X = 602;
@@ -34,16 +34,6 @@ function porch(ctx, x) {
   rect(ctx, '#838a95', x + 11, y0 - 21, 3, 6); rect(ctx, '#2a2f3a', x + 12, y0 - 19, 1, 1);
   rect(ctx, '#707681', x - 20, y0 - 43, 40, 4); rect(ctx, '#aeb5c0', x - 20, y0 - 45, 40, 2);
   rect(ctx, '#c9ced6', x - 13, y0 - 26, 3, 5); rect(ctx, '#a8adb6', x - 13, y0 - 22, 3, 1);
-}
-
-// мелкие буквы, выцарапанные по пикселю
-const GLYPH = {
-  'В': ['##.', '#.#', '##.', '#.#', '##.'], 'А': ['.#.', '#.#', '###', '#.#', '#.#'], 'С': ['.##', '#..', '#..', '#..', '.##'], 'Я': ['.##', '#.#', '.##', '#.#', '#.#'],
-  'Ц': ['#.#.', '#.#.', '#.#.', '####', '...#'], 'О': ['.#.', '#.#', '#.#', '#.#', '.#.'], 'Й': ['.##.', '#..#', '#.##', '##.#', '#..#'], 'Ж': ['#.#.#', '.###.', '..#..', '.###.', '#.#.#'],
-  'И': ['#..#', '#..#', '#.##', '##.#', '#..#'], ' ': ['..', '..', '..', '..', '..'],
-};
-function scratch(ctx, col, text, x, y) {
-  for (const ch of text) { GLYPH[ch].forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') rect(ctx, col, x + i, y + j, 1, 1); })); x += GLYPH[ch][0].length + 1; }
 }
 
 (function drawFar() {
@@ -113,7 +103,9 @@ function scratch(ctx, col, text, x, y) {
   // лавка у подъезда
   rect(yg, '#6b4c3e', 534, y0 - 10, 30, 2);
   for (const x of [537, 559]) rect(yg, '#2b303b', x, y0 - 14, 2, 14);
-  rect(yg, '#6b4c3e', 534, y0 - 22, 30, 8); rect(yg, '#523934', 534, y0 - 15, 30, 1); scratch(yg, '#a49c8b', 'ВАСЯ', 541, y0 - 21);
+  rect(yg, '#6b4c3e', 534, y0 - 22, 30, 8); rect(yg, '#523934', 534, y0 - 15, 30, 1);
+  for (const [y, words] of [[20, [[537, 9], [548, 5], [555, 6]]], [17, [[539, 3], [544, 7], [553, 5]]]])      // нацарапано, отсюда не прочесть
+    for (const [x, w] of words) for (let i = 0; i < w; i++) rect(yg, '#a49c8b', x + i, y0 - y - (i * 7 + x) % 3 % 2, 1, 1 + (i * 5 + x) % 2);
   rect(yg, '#b6bcc7', 534, y0 - 12, 30, 2);
   // снег на земле
   rect(yg, '#98a0ad', 0, y0, YARD_W, H - y0);
@@ -160,11 +152,11 @@ const [hall, hg] = layer(W, H);
   rect(hg, '#857d70', 190, y0 - 29, 50, 2); rect(hg, '#857d70', 190, y0 - 11, 50, 2); rect(hg, '#857d70', 190, 0, 2, y0 - 9);
   // окно на площадке
   rect(hg, '#6f7068', 196, 24, 42, 44); rect(hg, '#18202f', 199, 27, 36, 38); rect(hg, '#85867b', 216, 27, 2, 38); rect(hg, '#b9b9ac', 194, 67, 46, 3);
+  scribbleHall(hg);
   // лестница вверх
   for (let i = 0; i < 9; i++) { rect(hg, '#6a665f', 254 + i * 8, y0 - 7 - i * 7, W, 8); rect(hg, '#8d887d', 254 + i * 8, y0 - 7 - i * 7, 9, 1); rect(hg, '#4c4a49', 254 + i * 8, y0 - 6 - i * 7, 1, 7); }
   for (let i = 0; i < 9; i++) rect(hg, '#2b333c', 257 + i * 8, y0 - 30 - i * 7, 1, 24);
   for (let x = 254; x < W; x++) rect(hg, '#74503f', x, y0 - 32 - (x - 254) * 7 / 8, 1, 3);
-  scratch(hg, '#a5a698', 'ЦОЙ ЖИВ', 242, 88);
   // лампа
   rect(hg, '#33343a', 140, 0, 1, 12); rect(hg, '#e9dfba', 138, 12, 5, 4);
 })();
@@ -211,91 +203,76 @@ function paper(name, prints) {
 // ---------- объекты ----------
 const HOT = {
   yard: [
-    { x: 146, w: 60, label: 'теплотрасса', act: () => say(['Труба тёплая. Снег под ней не держится.', 'Кто-то подложил картон от телевизора. Давно. Картон уже принял форму земли.']) },
-    { x: 226, w: 28, label: 'качели', act: () => say(['Качели чуть двигались.', 'Ветра с этой стороны не было.']) },
-    { x: 457, w: 24, label: 'люк', act: () => say('Пар шёл ровно. Как будто под двором кто-то дышал. Чуть медленнее, чем Кейр.') },
-    { x: 549, w: 34, label: 'лавка', act: () => say(['На спинке вырезано: «Здесь был Вася». На лавке нетронутый снег.', 'Рядом с ней было вытоптано. Стояли. Не садились.']) },
-    { x: DOOR_X, w: 26, get label() { return ['открыть дверь подъезда', 'толкнуть сильнее'][S.doorTries] || 'войти в подъезд'; }, act: door },
+    { x: 146, w: 60, label: 'теплотрасса', act: () => say(YARD.pipe) },
+    { x: 226, w: 28, label: 'качели', act: () => say(YARD.swing) },
+    { x: 457, w: 24, label: 'люк', act: () => say(YARD.hatch) },
+    { x: 549, w: 34, label: 'лавка', act: () => say(YARD.bench) },
+    { x: DOOR_X, w: 26, get label() { return S.doorTries ? 'толкнуть сильнее' : 'открыть дверь подъезда'; }, act: door },
   ],
   hall: [
-    { x: 31, w: 34, label: 'выйти во двор', if: () => !S.hasSheet, act: leaveHall },
-    { x: 31, w: 34, label: 'выглянуть во двор', if: () => S.hasSheet && !S.dawn, act: peekOut },
-    { x: 31, w: 34, label: 'дверь', if: () => S.dawn && !S.dawnDone, act: () => say('У батареи остался лежать лист. Кейр не стал уходить без него.') },
-    { x: 72, w: 26, label: 'объявления', act: () => say(['«Куплю волосы. Дорого». «Сниму комнату». Ни один номер не оторван.', 'Ниже, от руки: «Дети должны вернуться». Без даты.']) },
-    { x: 140, w: 74, label: 'взять бумажную фигурку', if: () => !S.hasSheet, act: takeBird },
-    { x: 140, w: 74, label: 'почтовые ящики', if: () => S.hasSheet, act: () => say(['Из щелей торчали квитанции. На одном ящике бумажка есть, а фамилии нет.', 'Не стёрлась. Просто не написали.']) },
+    { x: 31, w: 34, label: 'выйти во двор', if: () => !S.dawn, act: () => S.hasSheet ? turnBack('hallSheet', RADIATOR_X) : turnBack('hall', 120) },
+    { x: 31, w: 34, label: 'дверь', if: () => S.dawn && !S.dawnDone, act: () => say(HALL.doorDawn) },
+    { x: 72, w: 26, label: 'объявления', act: () => say(HALL.ads) },
+    { x: 140, w: 74, label: 'взять бумажную фигурку', if: () => !S.hasSheet, act: () => say(HALL.bird, () => openPaper('night')) },
+    { x: 140, w: 74, label: 'почтовые ящики', if: () => S.hasSheet, act: () => say(HALL.boxes) },
     { x: RADIATOR_X, w: 44, get label() { return S.hasSheet ? 'сесть у батареи и отдохнуть' : 'погреть руки у батареи'; }, if: () => !S.dawn, act: radiator },
-    { x: 214, w: 30, label: 'поднять лист с пола', if: () => S.dawn && !S.dawnDone, act: takeDawn },
-    { x: 262, w: 50, label: 'лестница', act: () => say(S.dawn ? ['Наверху скрипнула дверь. Чья-то речь, короткая, сонная.', 'Лист так и лежал у батареи.']
-      : ['Выше света не было. На стене выцарапано: «Цой жив».', 'Он постоял, послушал. Наверху тоже кто-то стоял и слушал. Или показалось.']) },
+    { x: 214, w: 30, label: 'поднять лист с пола', if: () => S.dawn && !S.dawnDone, act: () => say(HALL.sheet, () => openPaper('dawn')) },
+    { x: 262, w: 28, label: 'рассмотреть надписи', act: () => { S.mode = 'wall'; S.paperT = 0; } },
   ],
 };
 function door() {
-  if (S.doorTries++ === 0) { burst(160, .3, .5, 'lowpass'); say(['Дверь не открылась. Не заперта, просто не поддалась.', 'Такие открывают плечом.']); return; }
+  if (S.doorTries++ === 0) { burst(160, .3, .5, 'lowpass'); say(YARD.door); return; }
   burst(420, 1.1, .35);
-  const go = () => fadeThen(() => { S.place = 'hall'; S.x = 44; S.dir = 1; once('hall', () => quiet('Внутри было теплее. Ненамного. На почтовых ящиках что-то белело.')); });
-  if (S.doorTries === 2) say('Он толкнул сильнее. Дверь подалась медленно, со звуком, похожим на выдох.', go); else go();
+  say(YARD.push, () => fadeThen(() => { S.place = 'hall'; S.x = 44; S.dir = 1; quiet(HALL.enter); }));
 }
-function leaveHall() {
-  burst(300, .5, .25);
-  fadeThen(() => { S.place = 'yard'; S.x = DOOR_X; S.dir = -1; once('outside', () => quiet('На улице не заночуешь. В подъезде хотя бы топили.')); });
+// Дальше нельзя: говорит и сам отходит к x
+function turnBack(key, x, face = 0) {
+  halt(); run([inTurn('back-' + key, BACK[key]), { walkTo: x, face, until: () => S.target === null, max: 8 }]);
 }
-// С листом в кармане во двор уже не выйти: делать там нечего
-function peekOut() {
-  burst(300, .5, .25);
-  if (S.seen.peek) say('Темно. Снег. У батареи было теплее.');
-  else say(['Окно на третьем этаже погасло. Во дворе стало совсем темно.', 'Идти было некуда. У батареи хотя бы тепло.']);
-  S.seen.peek = 1;
-}
-function takeBird() {
-  say(['На ящике лежала бумажная фигурка. Тетрадный лист в клетку.', 'Кто-то сложил её терпеливо, сгиб к сгибу. Маленькие руки, наверное.'],
-    () => { S.mode = 'paper'; S.paper = 'night'; S.step = 0; rustle(); });
-}
-function takeDawn() { say('Лист был сложен.', () => { S.mode = 'paper'; S.paper = 'dawn'; S.step = 0; rustle(); }); }
 function radiator() {
-  if (!S.hasSheet) { say(['Батарея тёплая. Не горячая. Значит, всё-таки топят.', 'Он подержал над ней руки. Слева, на почтовых ящиках, что-то белело.']); return; }
-  say('Кейр сел у батареи и закрыл глаза.', () => {
+  if (!S.hasSheet) { say(HALL.radiator); return; }
+  say(HALL.sit, () => {
     S.sitting = true; S.x = RADIATOR_X; S.dir = -1;
-    say(['Батарея гудела. Капала вода. Между ними было что-то третье. Не звук. Пауза.', 'Кто-то рядом засмеялся. Коротко. По-детски.', 'Он хотел открыть глаза.'],
-      () => fadeThen(() => { S.dawn = true; S.x = RADIATOR_X; say(['Утром подъезд не стал приветливее. Наверху включили радио.', 'К ногам упал лист бумаги.'], () => { S.sitting = false; }); }));
+    say(HALL.sleep, () => fadeThen(() => { S.dawn = true; say(HALL.morning, () => { S.sitting = false; }); }));
   });
 }
-const PAPER = {
-  night: [
-    ['bird', 'Похоже на птицу. Крыльев больше, чем нужно.', 'потянуть за край'],
-    ['open1', 'Он не собирался её разворачивать. Пальцы сами нашли край.', 'развернуть'],
-    ['open2', 'Второй сгиб. Третий.', 'развернуть'],
-    ['open3', 'Каждый слой открывался проще предыдущего.', 'развернуть'],
-    ['sheet', 'Лист в клетку. Ничего не написано. Только складки.', 'сложить обратно'],
-    ['bad1', 'Согнул по первой линии. Не тот угол.', 'сложить иначе'],
-    ['bad2', 'По второй. Бумага пошла не туда.', 'сложить иначе'],
-    ['bad3', 'Медленнее. Он читал сгибы как карту. Не сходилось.', 'отпустить'],
-    ['sheet', 'Все линии были на месте. Формы больше не было.', 'убрать в карман'],
-  ],
-  dawn: [
-    ['dawn', 'Кто-то сложил фигурку. Неумело, не по тем линиям, не до конца.', 'развернуть'],
-    ['sheet', 'На бумаге были маленькие отпечатки пальцев. Детские.', 'убрать в карман'],
-  ],
-};
+function closeWall() {
+  if (S.paperT < .25) return;                         // двойное нажатие не закрывает сразу
+  S.mode = 'play'; once('wall', () => say(HALL.stairs));
+}
+function openPaper(name) { S.mode = 'paper'; S.paper = name; S.step = 0; rustle(); }
 function paperNext() {
   const seq = PAPER[S.paper];
   if (S.paperT < .25) return;
   rustle(); S.paperT = 0;
   if (++S.step < seq.length) return;
   S.mode = 'play';
-  if (S.paper === 'night') { S.hasSheet = true; say(['Развернуть оказалось просто.', 'Ноги гудели. У тёплой батареи под окном можно было сесть и отдохнуть.']); }
-  else { S.dawnDone = true; say(['Вчера он их не заметил.', 'Наверное.'], () => fadeThen(enterStop)); }
+  if (S.paper === 'night') { S.hasSheet = true; say(HALL.nightEnd); }
+  else { S.dawnDone = true; say(HALL.dawnEnd, () => fadeThen(enterStop)); }
 }
 
 // ---------- логика ----------
+const GARAGE_END = 24, DOOR_END = 648;                // за гаражи и мимо подъезда не идёт
+const IDLE_FIRST = 15, IDLE_NEXT = 25;                // через сколько секунд на месте жалуется на холод
+const free = () => S.mode === 'play' && !S.lines.length && !busy() && S.fade === 0 && S.fadeTo === 0;
+function complain(dt) {
+  if (S.moving) { S.idleT = 0; S.idleNext = IDLE_FIRST; return; }
+  if (S.quietT > 0 || (S.idleT += dt) < S.idleNext) return;
+  quiet(inTurn('idle', IDLE)); S.idleT = 0; S.idleNext = IDLE_NEXT;
+}
 let lampOn = 1, lampT = 2, dripT = 3;
 function updateYard(dt) {
   // окна гаснут по одному, пока он идёт
   const others = windows.filter(w => !w.lit), keep = Math.ceil(others.length * clamp(1 - (S.x - 130) / 380, 0, 1));
   const on = others.filter(w => w.on);
   if (on.length > keep) on[(on.length * 7 + 3) % on.length].on = false;
-  if (S.x > 330) once('look', () => quiet('Окна гасли. Не из-за него. Впереди у подъезда ещё было светло.'));
-  if (S.x > 515) once('last', () => quiet('Горело одно окно. Оно не звало.'));
+  if (S.x > 330) once('look', () => quiet(YARD.windows));
+  if (S.x > 515) once('last', () => quiet(YARD.lit));
+  if (free()) {
+    complain(dt);
+    if (S.moving && S.dir < 0 && S.x < GARAGE_END) turnBack('garage', 60);
+    if (S.moving && S.dir > 0 && S.x > DOOR_END) turnBack('door', 630, -1);
+  }
   // рядом с теплом не видно дыхания
   const underWindow = Math.abs(S.x - winPos(LIT.col, 0)[0] - 7) < 26;
   S.warm = underWindow || Math.abs(S.x - 146) < 26;

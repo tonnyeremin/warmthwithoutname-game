@@ -191,11 +191,14 @@ function drawStopScene() {
   for (const k of NAMES) if (k !== S.hand) drawPerson(k, cam);
   if (S.hand) drawPerson(S.hand, cam);
   for (const b of S.bits) if (b.t > 0) rect(g, b.col, b.x - cam, b.y, b.w, 1);
-  const kx = Math.round(S.x) - cam; drawInHand(kx, drawKeir(kx, y0 + 3));
+  const kx = Math.round(S.x) - cam, cold = coldStage();
+  if (S.frozen > 0 && S.frozen < 1) drawChange(S.frozen, kx, y0 + 1, fromTop, (ctx, isNew, px, py) => drawKeir(px, py + 2, isNew ? FROZEN : 3, ctx));
+  else drawInHand(kx, drawKeir(kx, y0 + 3, cold));
 
   const lights = [[L_HEAT, 135 - cam, y0 - 10, S.warmed ? .35 : .55], [L_KIOSK, 694 - cam, y0 - 20, .7]];
-  if (S.solo > 0) lights.push([L_SOLO, S.x + S.dir * 3 - cam, y0 - 14, .8 * steps4(S.solo)]);
-  if (S.pair > 0) lights.push([L_PAIR, S.x + S.pairDx + S.dir * 2 - cam, y0 - 14, .9 * steps4(S.pair)]);
+  const glow = GLOW[cold];
+  if (S.solo > 0) lights.push([L_SOLO, S.x + S.dir * 3 - cam, y0 - 14, .8 * glow * steps4(S.solo)]);
+  if (S.pair > 0) lights.push([L_PAIR, S.x + S.pairDx + S.dir * 2 - cam, y0 - 14, .9 * glow * steps4(S.pair)]);
   lightPass(mixHex('#b1bacd', '#a5aec0', clamp(S.girlT, 0, 1)), lights);
 
   drawKiosk(cam); drawCups(cam); drawReflections(cam);

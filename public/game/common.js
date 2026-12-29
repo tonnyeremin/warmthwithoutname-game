@@ -57,29 +57,34 @@ const legShift = (path, step) => step === 3 ? 1 - path % 3 : -(path % 2);
 
 // ---------- Кейр ----------
 const BREATH = 2.4, EXHALE = 1.7;
-const PAL_FAR = Object.fromEntries(Object.entries(FAR_ARM).map(([k, to]) => [k, PAL_KEIR[to]]));
-const POSE_ARM = { warm: K_ARM_WARM, give: K_ARM_GIVE, shelf: K_ARM_SHELF, tea: K_ARM_TEA, lead: K_ARM_LEAD, near: K_ARM_NEAR, down: K_ARM[2] };
+const tinted = (pal, tone) => Object.fromEntries(Object.entries(pal).map(([k, c]) => [k, KEEP.includes(k) ? c : tone(c)]));
+// Палитры по стадиям холода: 0 и 1 обычная, 2 и 3 бледнее, 4 замёрз
+const KEIR_COLD = [PAL_KEIR, PAL_KEIR, tinted(PAL_KEIR, c => chill(c, .25)), tinted(PAL_KEIR, c => chill(c, .5)), tinted(PAL_KEIR, snowTone)];
+const FAR_COLD = KEIR_COLD.map(pal => Object.fromEntries(Object.entries(FAR_ARM).map(([k, to]) => [k, pal[to]])));
+const POSE_ARM = { warm: K_ARM_WARM, give: K_ARM_GIVE, shelf: K_ARM_SHELF, tea: K_ARM_TEA, lead: K_ARM_LEAD, near: K_ARM_NEAR, hug: K_ARM_HUG, down: K_ARM[2] };
 
-// y - строка под подошвами. Возвращает верх спрайта со сдвигом корпуса: к нему привязано то, что в руке
-function drawKeir(x, y) {
+// y - строка под подошвами, cold - стадия холода. Возвращает верх спрайта со сдвигом корпуса: к нему привязано то, что в руке
+function drawKeir(x, y, cold = 0, ctx = g) {
   x = Math.round(x);
-  const d = S.dir, pal = PAL_KEIR;
-  if (S.sitting) { put(g, K_PACK, pal, x, y - 16, 17, d); put(g, K_SIT, pal, x, y - 23, 13, d); return y - 23; }
+  const d = S.dir, pal = KEIR_COLD[cold];
+  if (S.sitting) { put(ctx, K_PACK, pal, x, y - 16, 17, d); put(ctx, K_SIT, pal, x, y - 23, 13, d); return y - 23; }
   const top = y - 34, walk = S.moving, ph = phaseOf(S.path, STEP_PX, 8);
   const still = S.breath > EXHALE ? 1 : 0;
   const bob = walk ? BOB[ph] : still, packBob = walk ? BOB[(ph + 7) % 8] : still;
-  if (walk) put(g, K_ARM[4 - SWING[ph]], PAL_FAR, x, top + 13 + bob, 13, d);
-  if (walk) put(g, K_WALK[ph], pal, x + legShift(S.path, STEP_PX) * d, top + 22, 13, d); else put(g, K_STAND, pal, x, top + 23, 10, d);
-  put(g, K_PACK, pal, x, top + 9 + packBob, 13, d);
-  put(g, K_BODY, pal, x, top + bob, 13, d);
-  if (S.blink < .12) for (const i of [2, 5]) rect(g, pal.d, d > 0 ? x + i : x - i - 1, top + bob + 6, 1, 1);
+  if (walk) put(ctx, K_ARM[4 - SWING[ph]], FAR_COLD[cold], x, top + 13 + bob, 13, d);
+  if (walk) put(ctx, K_WALK[ph], pal, x + legShift(S.path, STEP_PX) * d, top + 22, 13, d); else put(ctx, K_STAND, pal, x, top + 23, 10, d);
+  put(ctx, K_PACK, pal, x, top + 9 + packBob, 13, d);
+  put(ctx, K_BODY, pal, x, top + bob, 13, d);
+  if (S.blink < .12) for (const i of [2, 5]) rect(ctx, pal.d, d > 0 ? x + i : x - i - 1, top + bob + 6, 1, 1);
   const gust = S.gust < .75 ? [1, 2, 1][Math.floor(S.gust / .25)] : 0;
-  put(g, K_TAIL[walk ? TAIL_WALK[ph] : gust], pal, x, top + 13 + bob, -2, d);
-  put(g, POSE_ARM[S.pose || S.link] || K_ARM[walk ? SWING[ph] : 2], pal, x, top + 13 + bob, 13, d);
+  put(ctx, K_TAIL[walk ? TAIL_WALK[ph] : gust], pal, x, top + 13 + bob, -2, d);
+  const pose = S.pose || S.link || (cold >= 2 && !walk && !S.hand ? 'hug' : null);
+  put(ctx, POSE_ARM[pose] || K_ARM[walk ? SWING[ph] : 2], pal, x, top + 13 + bob, 13, d);
+  if (cold >= 2) put(ctx, K_FROST, pal, x, top + bob, 13, d);
   return top + bob;
 }
 function updateKeir(dt) {
-  S.breath += dt;
+  S.breath += dt * S.pant;
   if ((S.blink -= dt) < 0) S.blink = 3 + Math.random() * 2;
   if ((S.gust -= dt) < 0) S.gust = 4 + Math.random() * 2;
   if (S.breath < BREATH) return;
