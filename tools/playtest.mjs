@@ -237,6 +237,9 @@ async function stopFree() {
   for (const [x, on] of [[388, 1], [389, 0], [577, 0], [578, 1]]) await check(`(S.x = ${x}, !!near()) === ${!!on}`, 'подпись «оставить» на ' + x);
   // нажатие на другого человека со спутником: оставить своего здесь, второго не брать
   await setup('stop', 'stop', 'stop', 380); await visit(362); await readAll(); await visit(290); await readAll(); await skip(3); await check('S.hand === null && NAMES.every(isHome)', 'второго не брать');
+  // повёл парня, нажал на торговца и, не дойдя, на подпись: оставить один раз. Реплики здесь нет, поэтому цель сама не сбрасывается
+  await setup('stop', 'stop', 'stop', 380); await visit(362); await readAll(); await tap(await ev('290 - S.cam')); await skip(.3); await check('S.act !== null && S.x > 320', 'идёт к торговцу');
+  await act(); await sleep(60); await skip(4); await check("S.hand === null && !('null' in S.side) && NAMES.every(isHome)", 'оставить на ходу');
   // частые нажатия и двойное «оставить»
   await setup('stop', 'stop', 'stop', 344); await ev('S.dir = 1, primary(), 0'); await ev('skipUntil(busy, 2)'); await mash(); await check("S.hand === 'guy' && Math.abs(S.x - 344) < 1", 'жест прервался'); await readAll();
   await act(); await act(); await sleep(40); await check('S.hand === null', 'двойное нажатие взяло снова'); await skip(2); await readAll();

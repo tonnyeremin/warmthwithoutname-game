@@ -119,6 +119,7 @@ function takeLines(k) {
 }
 function leave() {
   const k = S.hand, p = S.people[k], side = here();
+  S.target = null; S.act = null;                              // шёл к месту, чтобы оставить там: второй раз не нужно
   S.hand = null; S.side[k] = side; p.goTo = PLACES[k][side]; p.back = false; S.lock = LOCK;
   if (staying('kiosk').length === 3) finale(); else run(leaveLines(k, side));
 }
