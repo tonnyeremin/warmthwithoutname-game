@@ -203,21 +203,21 @@ function paper(name, prints) {
 // ---------- объекты ----------
 const HOT = {
   yard: [
-    { x: 146, w: 60, label: 'теплотрасса', act: () => say(YARD.pipe) },
-    { x: 226, w: 28, label: 'качели', act: () => say(YARD.swing) },
-    { x: 457, w: 24, label: 'люк', act: () => say(YARD.hatch) },
-    { x: 549, w: 34, label: 'лавка', act: () => say(YARD.bench) },
-    { x: DOOR_X, w: 26, get label() { return S.doorTries ? 'толкнуть сильнее' : 'открыть дверь подъезда'; }, act: door },
+    { x: 146, w: 60, sign: 'look', up: 34, label: 'теплотрасса', act: () => say(YARD.pipe) },
+    { x: 226, w: 28, sign: 'look', up: 48, label: 'качели', act: () => say(YARD.swing) },
+    { x: 457, w: 24, sign: 'look', up: 20, label: 'люк', act: () => say(YARD.hatch) },
+    { x: 549, w: 34, sign: 'look', up: 26, label: 'лавка', act: () => say(YARD.bench) },
+    { x: DOOR_X, w: 26, sign: 'hand', up: 56, get label() { return S.doorTries ? 'толкнуть сильнее' : 'открыть дверь подъезда'; }, act: door },
   ],
   hall: [
-    { x: 31, w: 34, label: 'выйти во двор', if: () => !S.dawn, act: () => S.hasSheet ? turnBack('hallSheet', RADIATOR_X) : turnBack('hall', 120) },
-    { x: 31, w: 34, label: 'дверь', if: () => S.dawn && !S.dawnDone, act: () => say(HALL.doorDawn) },
-    { x: 72, w: 26, label: 'объявления', act: () => say(HALL.ads) },
-    { x: 140, w: 74, label: 'взять бумажную фигурку', if: () => !S.hasSheet, act: () => say(HALL.bird, () => openPaper('night')) },
-    { x: 140, w: 74, label: 'почтовые ящики', if: () => S.hasSheet, act: () => say(HALL.boxes) },
-    { x: RADIATOR_X, w: 44, get label() { return S.hasSheet ? 'сесть у батареи и отдохнуть' : 'погреть руки у батареи'; }, if: () => !S.dawn, act: radiator },
-    { x: 214, w: 30, label: 'поднять лист с пола', if: () => S.dawn && !S.dawnDone, act: () => say(HALL.sheet, () => openPaper('dawn')) },
-    { x: 262, w: 28, label: 'рассмотреть надписи', act: () => { S.mode = 'wall'; S.paperT = 0; } },
+    { x: 31, w: 34, sign: 'hand', up: 58, label: 'выйти во двор', if: () => !S.dawn, act: () => S.hasSheet ? turnBack('hallSheet', RADIATOR_X) : turnBack('hall', 120) },
+    { x: 31, w: 34, sign: 'hand', up: 58, label: 'дверь', if: () => S.dawn && !S.dawnDone, act: () => say(HALL.doorDawn) },
+    { x: 72, w: 26, sign: 'look', up: 91, label: 'объявления', act: () => say(HALL.ads) },
+    { x: 140, w: 74, sign: 'hand', up: 91, label: 'взять бумажную фигурку', if: () => !S.hasSheet, act: () => say(HALL.bird, () => openPaper('night')) },
+    { x: 140, w: 74, sign: 'look', up: 80, label: 'почтовые ящики', if: () => S.hasSheet, act: () => say(HALL.boxes) },
+    { x: RADIATOR_X, w: 44, sign: 'fire', up: 34, get label() { return S.hasSheet ? 'сесть у батареи и отдохнуть' : 'погреть руки у батареи'; }, if: () => !S.dawn, act: radiator },
+    { x: 214, w: 30, sign: 'hand', up: 16, label: 'поднять лист с пола', if: () => S.dawn && !S.dawnDone, act: () => say(HALL.sheet, () => openPaper('dawn')) },
+    { x: 262, w: 28, sign: 'look', up: 58, label: 'рассмотреть надписи', act: () => { S.mode = 'wall'; S.paperT = 0; } },
   ],
 };
 function door() {

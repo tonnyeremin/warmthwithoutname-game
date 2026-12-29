@@ -47,11 +47,11 @@ function updateAnim(dt) {
 }
 
 // ---------- места ----------
-// min, max: границы ходьбы; fall: скорость снега; hum: громкость гула; tap: свои правила нажатий на картинку; idle: действие, когда рядом ничего нет; speed: скорость ходьбы; step: Кейр прошёл от и до
+// min, max: границы ходьбы; fall: скорость снега; hum: громкость гула; tap: свои правила нажатий на картинку; idle: действие, когда рядом ничего нет; speed: скорость ходьбы; step: Кейр прошёл от и до; way: куда вести, -1 или 1
 const SCENES = {
   yard: { w: YARD_W, min: 14, max: YARD_W - 40, wind: .22, fall: 1, update: updateYard, draw: drawYardScene, hum: () => .05 * clamp(1 - Math.abs(S.x - 384) / 260, .15, 1) },
   hall: { w: W, min: 26, max: 262, wind: .035, fall: 1, update: updateHall, draw: drawHallScene, hum: () => .05 * lampOn },
-  stop: { w: STOP_W, min: 26, get max() { return stopEnd(); }, wind: .2, fall: .7, update: updateStop, draw: drawStopScene, tap: tapStop, idle: roadIdle, speed: keirSpeed, step: onStep, hum: () => .03 * clamp(1 - Math.abs(S.x - WINDOW_X) / 200, .1, 1) },
+  stop: { w: STOP_W, min: 26, get max() { return stopEnd(); }, wind: .2, fall: .7, update: updateStop, draw: drawStopScene, tap: tapStop, idle: roadIdle, speed: keirSpeed, step: onStep, way: wayAcross, hum: () => .03 * clamp(1 - Math.abs(S.x - WINDOW_X) / 200, .1, 1) },
 };
 
 // ---------- ввод ----------
@@ -192,11 +192,6 @@ function drawTitle(text = 'Тепло без Имени', size = 20, y = 62) {
   tg.clearRect(0, 0, W, H); tg.textAlign = 'center'; tg.fillStyle = '#e8c27a'; tg.font = size + 'px "PT Serif", Georgia, serif'; tg.fillText(text, W / 2, y);
   g.fillStyle = 'rgba(7,9,14,.45)'; g.fillRect(0, 0, W, H); g.drawImage(title, 0, 0);
 }
-// Метка: рядом есть с чем взаимодействовать. Висит над героем, а если это человек, то над ним
-function drawMarker(h) {
-  const x = Math.round(h.who ? h.x : S.x) - S.camX, y = FLOOR - (h.tall || 40) + Math.round(Math.sin(S.t * 3));
-  rect(g, '#e8c27a', x - 1, y, 3, 1); rect(g, '#e8c27a', x, y + 1, 1, 1);
-}
 function draw() {
   g.globalAlpha = 1;
   if (S.mode === 'end') { rect(g, '#07090e', 0, 0, W, H); drawTitle(OUTRO.title, 30, 98); }
@@ -205,13 +200,13 @@ function draw() {
   else {
     SCENES[S.place].draw();
     if (S.mode === 'paper') drawPaper(); else if (S.mode === 'title') drawTitle();
-    else if (!S.lines.length && !S.sitting && !busy() && near()) drawMarker(near());
+    else if (!S.lines.length && !S.sitting && !busy() && S.fadeTo === 0) drawSigns();
   }
   if (S.fade > 0) { g.globalAlpha = Math.ceil(S.fade * 6) / 6; rect(g, '#07090e', 0, 0, W, H); g.globalAlpha = 1; }
 }
 // Под картинкой части [текст или список ссылок, вид]: тихая строка не закрывает подпись, видно и то и другое
 function textParts() {
-  if (S.mode === 'title') return [['Нажмите, чтобы начать.\n← → идти · E действие · M звук\nИли нажимайте на картинку и на подпись под ней.', 'hint']];
+  if (S.mode === 'title') return [[finger.matches ? 'Кнопки внизу — идти.\nЗначок — тут можно что-то сделать.\nПодойди и жми кнопку под картинкой.' : '← → идти · E действие · M звук\nЗначок — тут можно что-то сделать. Подойди и жми E.', 'hint'], ['[ начать ]', 'hint']];
   if (S.mode === 'end') return [[OUTRO.text, ''], [OUTRO.links.filter(([, url]) => url), 'links'], ['[ ' + OUTRO.button + ' ]', 'hint']];
   if (S.mode === 'fail') return S.fadeTo === 1 ? [] : cardText();
   if (S.mode === 'wall') return [[HALL.wall + '\n[ ' + HALL.wallAction + ' ]', '']];
@@ -229,9 +224,16 @@ function drawText() {
   if (key === shown) return;
   shown = key;
   textEl.replaceChildren(...parts.map(([text, kind]) => { const p = document.createElement('div'); p.className = kind;
-    if (Array.isArray(text)) p.append(...text.map(link)); else p.innerText = text;
+    if (Array.isArray(text)) p.append(...text.map(link)); else p.append(...text.split('\n').map(row));
     return p;
   }));
+}
+// Строка в скобках - кнопка, ▾ - дальше
+function row(text) {
+  const p = document.createElement('div'), name = text === '▾' ? 'дальше' : /^\[ (.*) \]$/.exec(text)?.[1];
+  if (!name) { p.textContent = text; return p; }
+  const b = document.createElement('span'); b.className = 'button'; b.textContent = name; p.append(b);
+  return p;
 }
 function link([name, url]) {
   const a = document.createElement('a');
@@ -257,6 +259,6 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);   // первым: ошибка в одном кадре не остановит игру
   const dt = clamp((now - last) / 1000, 0, .05);
-  last = now; update(dt); draw(); drawText();
+  last = now; update(dt); draw(); drawText(); updatePad();
 }
 requestAnimationFrame(frame);

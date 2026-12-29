@@ -43,7 +43,7 @@ const hold = (type, code) => cmd('Input.dispatchKeyEvent', { type, code, key: co
 async function click(x, y) { for (const type of ['mousePressed', 'mouseReleased']) await cmd('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); }
 const check = async (expression, text) => { if (!await ev(expression)) throw new Error(`${text}: не верно ${expression}`); };
 const phone = async width => {
-  await cmd('Emulation.setDeviceMetricsOverride', { width, height: 780, deviceScaleFactor: 2, mobile: true }); await sleep(300);
+  await cmd('Emulation.setDeviceMetricsOverride', { width, height: 780, deviceScaleFactor: 2, mobile: true }); await cmd('Emulation.setTouchEmulationEnabled', { enabled: true }); await sleep(300);
   if (await ev('cv.getBoundingClientRect().width') !== width) throw new Error('холст не по ширине экрана: ' + await ev('cv.style.width + " окно " + innerWidth'));
 };
 
@@ -469,6 +469,11 @@ async function stopRules() {
 // ---------- телефон и вся игра ----------
 async function mobile() {
   byKey = false; await phone(390); await shot('title'); await act(); await sleep(100);
+  // кнопка ходьбы: держишь - идёт, отпустил - стоит
+  const right = JSON.parse(await ev("(() => { const b = document.getElementById('right').getBoundingClientRect(); return JSON.stringify({ x: b.left + b.width / 2, y: b.top + b.height / 2, width: b.width, was: S.x }); })()"));
+  if (right.width < 44) throw new Error('кнопка ходьбы мала или не видна');
+  const finger = type => cmd('Input.dispatchMouseEvent', { type, x: right.x, y: right.y, button: 'left', clickCount: 1 });
+  await finger('mousePressed'); await until(`S.x > ${right.was} + 6`); await finger('mouseReleased'); await until('!keys.ArrowRight && !S.moving'); await shot('signs');
   await visit(146); await shot('talk'); await readAll();
   // каждая реплика второй сцены помещается под картинкой, тихая строка вместе с самой длинной подписью
   const fits = async width => {

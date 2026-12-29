@@ -298,23 +298,23 @@ const WHOM = { woman: 'бабку', guy: 'парня', trader: 'старика' 
 const folkItems = NAMES.flatMap(k => ['stop', 'kiosk'].flatMap(side => {
   const x = PLACES[k][side], at = beside(x);
   return [
-    item({ x, w: 32, who: k, tall: TALL[k], label: 'взять за руку ' + WHOM[k], at, act: () => take(k), there: () => S.told && S.side[k] === side && isHome(k) }),
+    item({ x, w: 32, who: k, tall: TALL[k], sign: 'hand', label: 'взять за руку ' + WHOM[k], at, act: () => take(k), there: () => S.told && S.side[k] === side && isHome(k) }),
     item({ x, w: 32, label: side === 'stop' ? 'пустое место' : 'место в очереди', at, act: inspect(side === 'stop' ? k : 'queue'), there: () => (side === 'kiosk' || S.told) && (S.side[k] !== side || S.hand === k) }),
   ];
 }));
 HOT.stop = [
-  { get x() { return S.x; }, w: 0, get label() { return here() === 'stop' ? 'оставить на остановке' : 'оставить у ларька'; }, if: () => S.hand && here(), act: leave },
+  { get x() { return S.x; }, w: 0, sign: 'drop', get label() { return here() === 'stop' ? 'оставить на остановке' : 'оставить у ларька'; }, if: () => S.hand && here(), act: leave },
   // греться важнее людей и предметов: у ларька после любого перехода, на остановке, когда на дорогу уже не хватит
-  item({ get x() { return S.x; }, w: 0, urgent: true, get label() { return 'погреться у ' + (here() === 'kiosk' ? 'окошка' : 'трубы'); },
+  item({ get x() { return S.x; }, w: 0, urgent: true, sign: 'fire', get label() { return 'погреться у ' + (here() === 'kiosk' ? 'окошка' : 'трубы'); },
     at: () => here() === 'kiosk' ? { x: KIOSK_X, dir: 1 } : { x: PIPE_X, dir: 1 }, act: () => heat(here() === 'kiosk' ? 'window' : 'pipe'),
     there: () => here() === 'kiosk' ? S.chill >= CHILL_1 || (S.chill >= CHILL_SOME && S.x >= 700) : here() === 'stop' && S.chill > CHILL_GO }),
-  item({ x: 40, w: 30, label: 'подъезд', act: inspect('door') }),
-  item({ x: 130, w: 36, pad: 6, get label() { return S.chill >= CHILL_SOME ? 'погреться у трубы' : 'теплотрасса'; }, at: spot(PIPE_X, 1),
+  item({ x: 40, w: 30, sign: 'look', up: 56, label: 'подъезд', act: inspect('door') }),
+  item({ x: 130, w: 36, pad: 6, get sign() { return S.chill >= CHILL_SOME ? 'fire' : 'look'; }, up: 34, get label() { return S.chill >= CHILL_SOME ? 'погреться у трубы' : 'теплотрасса'; }, at: spot(PIPE_X, 1),
     act: () => S.chill >= CHILL_SOME ? heat('pipe') : inspect('pipe')(), there: () => S.warmed }),
-  item({ x: 190, w: 16, label: 'расписание', at: spot(178, 1), act: inspect('timetable') }),
-  item({ x: 236, w: 28, label: 'лавка', at: spot(250, -1), act: inspect('bench') }),
-  item({ x: 483, w: 24, label: 'снеговик', onRoad: true, at: () => S.x <= 483 ? { x: 468, dir: 1 } : { x: 498, dir: -1 }, act: inspect('snowman') }),
-  item({ x: 760, w: 64, pad: 6, label: 'ларёк', at: spot(KIOSK_X, 1), act: () => S.chill >= CHILL_SOME ? heat('window') : knock() }),
+  item({ x: 190, w: 16, sign: 'look', up: 48, label: 'расписание', at: spot(178, 1), act: inspect('timetable') }),
+  item({ x: 236, w: 28, sign: 'look', up: 28, label: 'лавка', at: spot(250, -1), act: inspect('bench') }),
+  item({ x: 483, w: 24, sign: 'look', up: 34, label: 'снеговик', onRoad: true, at: () => S.x <= 483 ? { x: 468, dir: 1 } : { x: 498, dir: -1 }, act: inspect('snowman') }),
+  item({ x: 760, w: 64, pad: 6, get sign() { return S.chill >= CHILL_SOME ? 'fire' : 'look'; }, up: 62, label: 'ларёк', at: spot(KIOSK_X, 1), act: () => S.chill >= CHILL_SOME ? heat('window') : knock() }),
   ...folkItems,
 ];
 // Нажатие на картинку: человек, предмет, сам Кейр, край кадра, пустая земля
@@ -328,6 +328,9 @@ function tapStop(x) {
   const edge = x - S.cam > W - 32 && !toStop ? PLACES.guy.kiosk - BESIDE : x - S.cam > W - 32 || x - S.cam < 32 ? PLACES.guy.stop + BESIDE : null;
   goTo(edge !== null && (edge - S.x) * Math.sign(x - S.x) > 3 ? edge : x);
 }
+
+// Взял человека и ещё не перевёл: стрелка показывает, куда вести
+const wayAcross = () => !S.hand || S.finale || S.from !== S.took ? 0 : S.from === 'stop' ? 1 : -1;
 
 // ---------- логика ----------
 function updateFear(dt) {

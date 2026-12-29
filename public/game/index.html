@@ -14,6 +14,18 @@
   #text { width: 100%; max-width: 46rem; height: 7.5rem; padding: 1rem 1.25rem 0; text-align: center; cursor: pointer; user-select: none; }
   #text div { pointer-events: none; }  /* строки сменяются и под пальцем: нажатие принимает сама панель */
   #text a { pointer-events: auto; padding: .2rem .8rem; color: #e8c27a; }
+  .button { padding: 0 .7em; border: 1px solid #e8c27a; border-radius: 4px; color: #e8c27a; }
+  .button::before { content: "E"; margin-right: .6em; color: #858d9b; }
+  .touch .button { background: #e8c27a; color: #07090e; }
+  .touch .button::before { content: none; }
+  .weak .button, .touch .weak .button { background: none; color: #9aa2b0; border-color: #5d6573; }
+  #pad { display: none; }  /* кнопки ходьбы: только для пальца */
+  .touch #pad.on { display: block; }
+  #pad button { position: fixed; bottom: calc(1rem + env(safe-area-inset-bottom)); width: 4.5rem; height: 4.5rem; border: 1px solid #5d6573; border-radius: 50%;
+                background: #141924; color: #e8c27a; font-size: 1.5rem; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #pad button:active { background: #e8c27a; color: #07090e; }
+  #left { left: 1rem; } #right { right: 1rem; }
+  @media (orientation: landscape) { .touch #text { padding-left: 6rem; padding-right: 6rem; } }
   .hint { color: #858d9b; }
   .quiet { font-style: italic; color: #9aa2b0; }
   @media (max-width: 40rem) { body { font-size: 15px; } #text { height: 8.5rem; } }
@@ -24,6 +36,7 @@
 <body>
 <canvas id="c" width="320" height="180" aria-label="Игровая сцена"></canvas>
 <div id="text" role="status" aria-live="polite"></div>
+<div id="pad"><button id="left" aria-label="Идти влево">◀&#xFE0E;</button><button id="right" aria-label="Идти вправо">▶&#xFE0E;</button></div>
 <script src="sprites.js"></script>
 <script src="sprites-stop.js"></script>
 <script src="common.js"></script>
@@ -35,6 +48,7 @@
 <script src="stop-art.js"></script>
 <script src="stop-folk.js"></script>
 <script src="stop.js"></script>
+<script src="signs.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
