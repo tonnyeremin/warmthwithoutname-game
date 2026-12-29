@@ -48,7 +48,7 @@ const STUDIO = `(() => {
       film.cardT += 1 / FPS; b.globalAlpha = Math.min(1, film.cardT * 3); b.fillStyle = '#07090e'; b.fillRect(0, 0, VW, VH);
       b.globalAlpha *= .28; b.drawImage(cv, Math.round(film.x), 0, CW, H, 0, TOP, VW, H * K); b.globalAlpha = Math.min(1, film.cardT * 3);
       write(film.card, 'bold 104px "PT Serif"', '#e8c27a', 720, 120, 980);
-      write('Квест про 90-е. Бесплатно, прямо в браузере', '46px "PT Mono"', '#d3d8e0', 1000, 64, 860);
+      write('Квест про рабочий посёлок. Бесплатно, прямо в браузере', '46px "PT Mono"', '#d3d8e0', 1000, 64, 860);
       b.fillStyle = '#e8c27a'; b.fillRect(150, 1150, 780, 120); write('ссылка в профиле', 'bold 56px "PT Mono"', '#07090e', 1228, 60);
       write('warmthwithoutname.com/game', '40px "PT Mono"', '#9aa2b0', 1350, 60); b.globalAlpha = 1;
     }
