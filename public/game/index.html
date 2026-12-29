@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тепло без Имени</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: #07090e; color: #b9bfc9; font: 17px/1.5 "PT Mono", Menlo, Consolas, monospace;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  canvas { image-rendering: pixelated; display: block; touch-action: manipulation; cursor: pointer; }
+  #text { width: 100%; max-width: 46rem; height: 7rem; padding: 1rem 1.25rem 0; text-align: center; cursor: pointer; user-select: none; }
+  #text div { pointer-events: none; }  /* строки сменяются и под пальцем: нажатие принимает сама панель */
+  .hint { color: #858d9b; }
+  .quiet { font-style: italic; color: #9aa2b0; }
+  @media (max-width: 40rem) { body { font-size: 15px; } #text { height: 8.5rem; } }
+  @media (max-width: 19rem) { body { font-size: 12px; } }
+</style>
+</head>
+<body>
+<canvas id="c" width="320" height="180" aria-label="Игровая сцена"></canvas>
+<div id="text" role="status" aria-live="polite"></div>
+<script src="sprites.js"></script>
+<script src="sprites-stop.js"></script>
+<script src="common.js"></script>
+<script src="sound.js"></script>
+<script src="yard.js"></script>
+<script src="stop-text.js"></script>
+<script src="stop-art.js"></script>
+<script src="stop-folk.js"></script>
+<script src="stop.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

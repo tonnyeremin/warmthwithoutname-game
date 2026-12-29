@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Игра живёт на warmthwithoutname.com/game/. Файлы лежат в public/game/,
+  // потому что путь к файлу должен совпадать с путём в адресе.
+  "name": "warmthwithoutname-game",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "routes": [
+    { "pattern": "warmthwithoutname.com/game", "zone_name": "warmthwithoutname.com" },
+    { "pattern": "warmthwithoutname.com/game/*", "zone_name": "warmthwithoutname.com" }
+  ]
+}
